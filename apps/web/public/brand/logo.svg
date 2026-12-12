@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="EventHub">
+  <title>EventHub</title>
+  <g transform="rotate(-6 32 32)">
+    <path d="M12 14H38A4 4 0 0 0 46 14H52Q58 14 58 20V44Q58 50 52 50H46A4 4 0 0 0 38 50H12Q6 50 6 44V20Q6 14 12 14Z" fill="#1B1712" transform="translate(4 4)"/>
+    <clipPath id="t"><path d="M12 14H38A4 4 0 0 0 46 14H52Q58 14 58 20V44Q58 50 52 50H46A4 4 0 0 0 38 50H12Q6 50 6 44V20Q6 14 12 14Z"/></clipPath>
+    <path d="M12 14H38A4 4 0 0 0 46 14H52Q58 14 58 20V44Q58 50 52 50H46A4 4 0 0 0 38 50H12Q6 50 6 44V20Q6 14 12 14Z" fill="#A3E635"/>
+    <rect x="42" y="10" width="20" height="44" fill="#FFD02F" clip-path="url(#t)"/>
+    <path d="M12 14H38A4 4 0 0 0 46 14H52Q58 14 58 20V44Q58 50 52 50H46A4 4 0 0 0 38 50H12Q6 50 6 44V20Q6 14 12 14Z" fill="none" stroke="#1B1712" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42 19V45" stroke="#1B1712" stroke-width="2.2" stroke-dasharray="2.6 3" stroke-linecap="butt"/>
+    <path d="M14 21H32V26H20V29.5H30V34.5H20V38H32V43H14Z" fill="#1B1712" stroke="#1B1712" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M50.5 26.5L52 31L56.5 32.5L52 34L50.5 38.5L49 34L44.5 32.5L49 31Z" fill="#FF4D8D" stroke="#1B1712" stroke-width="1.6" stroke-linejoin="round" transform="translate(0.5 0)"/>
+  </g>
+</svg>
