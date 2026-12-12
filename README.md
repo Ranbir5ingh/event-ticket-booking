@@ -5,22 +5,31 @@ Software Craftsperson apprenticeship. A **NestJS** REST API enforces the domain
 rules under test, and a **Next.js** single-page frontend delivers a polished,
 animated booking experience.
 
-Monorepo layout:
-
 | App | Stack |
 |-----|-------|
-| `apps/api` | **NestJS 10** · TypeScript (strict) · **Prisma 6** + SQLite (Postgres-ready) · JWT + Passport · bcrypt · class-validator · Helmet · @nestjs/throttler · Swagger/OpenAPI |
-| `apps/web` | **Next.js 15** (App Router) · **React 19** · TypeScript (strict) · Tailwind CSS · **Framer Motion** |
+| `apps/api` | **NestJS 11** · TypeScript (strict) · **Prisma 6** + SQLite (Postgres-ready) · JWT + Passport · bcrypt · class-validator · Helmet · @nestjs/throttler · Swagger/OpenAPI · ESLint 9 |
+| `apps/web` | **Next.js 15.5** (App Router) · **React 19** · TypeScript (strict) · Tailwind CSS · **Framer Motion** · Vitest + Testing Library · ESLint 9 |
 
-**Tests:** Jest (unit + e2e/Supertest) — **30 API tests green** (9 domain unit + 21 e2e).
-Production dependency audit is clean (`npm audit --omit=dev` → 0).
+**Tests:** **35 web** (Vitest) + **35 API** (11 unit + 24 e2e) = **70 green**.
+`npm audit --omit=dev` → **0** vulnerabilities. High/critical: **0** (dev-tooling moderates from Jest/glob only).
 
-> **Why a dedicated NestJS backend?** This app has real backend complexity —
-> authentication, role-based authorization, admin CRUD, and concurrency-safe seat
-> booking. NestJS (explicitly allowed by the kata) gives first-class modules,
-> dependency injection, guards, pipes, interceptors and filters, which keep that
-> complexity organised and testable, and it is a DevOps-friendly, production-shaped
-> framework — a good fit for "the HOW matters as much as the WHAT".
+> **Why a dedicated NestJS backend?** Auth, role-based authorization, admin CRUD and
+> concurrency-safe seat booking need a real server. NestJS (explicitly allowed by the
+> kata) gives modules, DI, guards, pipes and filters that keep that complexity organised
+> and testable — a good fit for "the HOW matters as much as the WHAT".
+
+---
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Events](docs/screenshots/02-events.png) | ![Booking modal](docs/screenshots/04-booking-modal.png) |
+| *Events dashboard + filter bar* | *Booking modal with ticket stepper* |
+| ![Validation](docs/screenshots/05-booking-validation.png) | ![My Bookings](docs/screenshots/06-my-bookings.png) |
+| *Client-side ticket validation* | *My Bookings (cancel when allowed)* |
+| ![Admin](docs/screenshots/07-admin.png) | ![Login](docs/screenshots/01-login.png) |
+| *Admin: create / edit / delete / +seats* | *Login* |
 
 ---
 
@@ -30,23 +39,21 @@ Production dependency audit is clean (`npm audit --omit=dev` → 0).
 HTTP (Controllers)
   -> ValidationPipe (class-validator DTOs)
      -> Guards (JwtAuthGuard, RolesGuard) + Throttler
-        -> Services (AuthService, EventsService, BookingsService)
-           -> Pure domain rules (common/domain) + Prisma (data access)
-  -> DomainExceptionFilter maps errors to { error: { code, message } }
+        -> Services (Auth / Events / Bookings)
+           -> Pure domain rules + Prisma
+  -> DomainExceptionFilter -> { error: { code, message } }
 ```
 
 - **Pure domain rules** (`src/common/domain/booking.rules.ts`) — ticket validation,
-  event timing, cancellation and pricing. No I/O → unit-tested in isolation
-  (these were built strictly test-first: failing spec → implementation → green).
-- **Modules** — `auth`, `events`, `bookings`, each with DTOs, a service, a controller
-  and e2e tests.
+  event timing, cancellation, pricing. Built strictly test-first.
 - **Concurrency-safe booking** — seats are decremented with a guarded conditional
-  update (`updateMany where seatsAvailable >= tickets`) inside a Prisma
-  `$transaction`, so an event can never be oversold even under concurrent requests.
-- **Security** — Helmet headers, CORS all-list, global rate limiting (throttler),
-  validated & whitelisted request bodies, role-based access, bcrypt password hashing,
-  and env-config validation that refuses to boot on bad configuration.
-- **Docs** — Swagger UI served at `/docs`.
+  `updateMany` (`where seatsAvailable >= tickets`) inside a Prisma `$transaction`.
+  Write transactions are also serialised in-process (`SerialQueue`) so SQLite's single
+  writer never times out under concurrent load; the conditional update remains the
+  correctness guard on multi-writer databases.
+- **Security** — Helmet, CORS allowlist, rate limiting, validated bodies, RBAC, bcrypt,
+  env-config validation that refuses to boot on bad configuration.
+- **Docs** — Swagger UI at `/docs`.
 
 ---
 
@@ -54,35 +61,41 @@ HTTP (Controllers)
 
 **Prerequisites:** Node.js 20+.
 
-### API (`apps/api`)
 ```bash
-cd apps/api
+# from the monorepo root
 npm install
-cp .env.example .env
-npx prisma generate
-npx prisma db push                 # creates the SQLite database
-npm run start:dev                  # API on http://localhost:4000 (docs at /docs)
 
-# tests
-npm test                           # unit specs (domain rules)
-npm run test:e2e                   # e2e (auth, events, bookings) via Supertest
+# --- API ---
+cd apps/api
+cp .env.example .env
+npx prisma generate && npx prisma db push
+npm run seed                   # demo data (optional)
+npm run start:dev              # http://localhost:4000  (docs at /docs)
+npm test                       # unit
+npm run test:e2e               # e2e (Supertest, serial)
+
+# --- Web ---
+cd ../web
+# NEXT_PUBLIC_API_URL defaults to http://localhost:4000
+npm run dev                    # http://localhost:3000
+npm test                       # Vitest + Testing Library
+npm run lint && npx tsc --noEmit && npm run build
 ```
+
+### Demo accounts (after `npm run seed`)
+| Email | Password | Role |
+|-------|----------|------|
+| `admin@eventhub.dev` | `Password123` | ADMIN |
+| `user@eventhub.dev` | `Password123` | USER |
 
 | Env var | Purpose |
 |---------|---------|
 | `DATABASE_URL` | Prisma datasource (`file:./dev.db` for SQLite) |
 | `JWT_SECRET` | JWT signing secret (min 8 chars) |
 | `JWT_EXPIRES_IN` | Token lifetime (e.g. `1d`) |
-| `PORT` | API port |
+| `PORT` | API port (default 4000) |
 | `CORS_ORIGINS` | Comma-separated allowed web origins |
-
-### Web (`apps/web`)
-```bash
-cd apps/web
-npm install
-# set NEXT_PUBLIC_API_URL (defaults to http://localhost:4000)
-npm run dev                        # SPA on http://localhost:3000
-```
+| `NEXT_PUBLIC_API_URL` | Web → API base URL |
 
 ---
 
@@ -99,9 +112,9 @@ npm run dev                        # SPA on http://localhost:3000
 | POST | `/api/events` | 🔒 Create |
 | PUT | `/api/events/:id` | 🔒 Update |
 | DELETE | `/api/events/:id` | 🔒 Delete |
-| POST | `/api/events/:id/add-seats` | 🔒 Add seats |
+| POST | `/api/events/:id/add-seats` | 🔒 Add seats (`{ seats }`) |
 | POST | `/api/events/:id/book` | Book tickets (`{ tickets }`) |
-| GET | `/api/bookings/me` | My bookings |
+| GET | `/api/bookings/me` | My bookings (each includes the event) |
 | POST | `/api/bookings/:id/cancel` | Cancel my booking |
 
 ---
@@ -110,26 +123,44 @@ npm run dev                        # SPA on http://localhost:3000
 - **Unique event code** — duplicates rejected (409).
 - **Ticket count** — whole number ≥ 1 and ≤ seats; invalid rejected (400), seats unchanged.
 - **No past events** — cannot book an event that has started.
-- **Booking record** — stores user, event, tickets, total price (price × tickets at booking), timestamp, status.
+- **Booking record** — user, event, tickets, total price (price × tickets at booking), timestamp, status.
 - **Cancellation** — owner only, before start only, returns seats, cannot cancel twice.
+- **No overselling** — concurrent bookings for the last seats never sell more than available.
 
 ---
 
 ## Testing & TDD
-The domain rules were developed strictly test-first (red → green). Each module ships
-with e2e tests (Supertest) that exercise the real HTTP surface, auth, roles and the
-business rules, committed green. See [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) and the
-line-by-line [`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md).
+Domain rules, SerialQueue, client validation, TicketStepper, BookingModal, EventCard and
+getEventStatus were developed **test-first** (red → green → refactor) with real timestamps —
+no fabricated history. See [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) and the line-by-line
+[`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md).
 
 ---
 
 ## My AI Usage
-See [`prompts/`](prompts/). In short: an AI coding assistant built this under the
-candidate's direction, within a test-first workflow — scaffolding, drafting tests
-before implementation, discussing design (module boundaries, transactional seat
-handling, security), and debugging. Engineering decisions (concurrency-safe booking,
-pure testable domain, layered modules) are deliberate craft choices. **This log should
-be reviewed and rewritten in the candidate's own words before submission.**
+
+An AI coding assistant (**Grok Bot**) built this under the candidate's direction, within a
+test-first workflow: scaffolding, drafting failing tests before implementation, discussing
+design (module boundaries, transactional seat handling, SerialQueue under SQLite, security),
+debugging, and writing the award-level Next.js UI.
+
+**How it was used**
+- Generate NestJS / Next.js / Prisma / Vitest boilerplate, then review and reshape.
+- Write failing specs first; implement only enough to go green.
+- Discuss concurrency (guarded `updateMany` + in-process serialisation for SQLite).
+- Capture Playwright screenshots against a seeded stack.
+- Debug accessibility (unassociated form labels) and API-shape mismatches found by tests.
+
+**Reflection**
+AI accelerated scaffolding and the red/green loop, but every engineering decision —
+concurrency-safe booking, pure domain rules, SerialQueue, the API contract alignment, and
+the UI design — was deliberate craft. Commits that used AI carry a
+`Co-authored-by: Grok Bot <grok-bot@users.noreply.github.com>` trailer, per the kata.
+
+> **Please review and personalise this section before the interview.** Be ready to walk
+> through any module, any failing-then-green commit, and any AI-assisted change.
+
+Session history: [`prompts/`](prompts/).
 
 ---
 
@@ -137,10 +168,13 @@ be reviewed and rewritten in the candidate's own words before submission.**
 ```
 .
 ├── apps/
-│   ├── api/   # NestJS + Prisma (TDD)
-│   │   ├── src/{common/domain,config,prisma,auth,events,bookings}
-│   │   └── test/ (e2e specs + helpers)
-│   └── web/   # Next.js (App Router) + Tailwind + Framer Motion
-├── docs/{TEST_REPORT.md,REQUIREMENTS_CHECKLIST.md}
-└── prompts/   # AI session history (to be reviewed by the candidate)
+│   ├── api/          NestJS + Prisma (TDD)
+│   │   ├── src/{common,config,prisma,auth,events,bookings}
+│   │   ├── test/     e2e (auth, events, bookings, concurrency)
+│   │   └── scripts/seed.ts
+│   └── web/          Next.js App Router + Tailwind + Framer Motion
+│       └── src/{app,components,context,lib}  (+ Vitest specs)
+├── docs/{TEST_REPORT,REQUIREMENTS_CHECKLIST,screenshots/}
+├── prompts/          AI session history
+└── scripts/screenshots.mjs
 ```

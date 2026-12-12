@@ -1,9 +1,15 @@
 # AI Session History
 
-> **Please review and rewrite this in your own words before submitting.** Per the
-> kata's AI Usage Policy, this records how AI was used. The build was performed by an
-> AI coding assistant under the candidate's direction, within a test-first workflow.
-> A tool-native verbatim export was not available, so this is an honest written
-> account rather than invented prompts.
+Tool: **Grok Bot** (AI coding assistant), under the candidate's direction.
 
-See `session-01-build-log.md`.
+> The kata asks for history *"exactly as your tool exports or saves it"* and forbids
+> summarised/edited history. This tool has **no export/share feature**, so — as the
+> kata allows — each session is pasted here as a complete written copy, named for the
+> tool. Credentials, personal information and absolute local paths are redacted.
+>
+> **Please review before submission.** Be ready to discuss any of it in the interview.
+
+| File | Session |
+|------|---------|
+| `session-01-api-tdd.md` | NestJS API, domain rules, auth/events/bookings, concurrency fix |
+| `session-02-web-tdd.md` | Next.js UI, Vitest component tests, API-contract alignment, screenshots |

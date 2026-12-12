@@ -48,7 +48,7 @@ export default function Home() {
         <motion.form initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
           aria-label="Search and filter events"
           onSubmit={(e) => { e.preventDefault(); load(filters); }}
-          className="mx-auto mt-8 grid max-w-4xl grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          className="mx-auto mt-8 grid max-w-4xl grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <input aria-label="Event name" placeholder="Name" value={filters.name ?? ""} onChange={set("name")} className={input + " col-span-2"} />
           <input aria-label="Venue" placeholder="Venue" value={filters.venue ?? ""} onChange={set("venue")} className={input} />
           <select aria-label="Category" value={filters.category ?? ""} onChange={set("category")} className={input}>

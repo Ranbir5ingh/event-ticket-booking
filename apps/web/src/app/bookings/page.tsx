@@ -38,7 +38,7 @@ export default function BookingsPage() {
         <p className="py-20 text-center text-white/40">No bookings yet.</p>
       ) : (
         <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2">
-          {bookings.map((b) => {
+          {bookings.filter((b) => b.event).map((b) => {
             const started = new Date(b.event.dateTime).getTime() <= Date.now();
             const active = b.status === "CONFIRMED";
             return (
