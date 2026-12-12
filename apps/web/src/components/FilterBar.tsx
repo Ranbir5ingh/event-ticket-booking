@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { SearchFilters } from "@/lib/api";
 
 const CATEGORIES = ["concert", "conference", "sports", "theatre"];
@@ -8,12 +9,10 @@ type Props = {
   onChange: (next: SearchFilters) => void;
   onSearch: () => void;
   onClear: () => void;
-  advancedOpen?: boolean;
-  onToggleAdvanced?: () => void;
 };
 
-export default function FilterBar({ filters, onChange, onSearch, onClear, advancedOpen, onToggleAdvanced }: Props) {
-  const open = advancedOpen ?? false;
+export default function FilterBar({ filters, onChange, onSearch, onClear }: Props) {
+  const [open, setOpen] = useState(false);
   const set = (k: keyof SearchFilters) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     onChange({ ...filters, [k]: e.target.value });
 
@@ -36,8 +35,7 @@ export default function FilterBar({ filters, onChange, onSearch, onClear, advanc
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="btn-go !px-4 !py-2.5">Search</button>
           <button type="button" onClick={onClear} className="btn-ghost !px-4 !py-2.5">Clear</button>
-          <button type="button" aria-expanded={open}
-            onClick={onToggleAdvanced}
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
             className="btn-ghost !px-4 !py-2.5">
             {open ? "Fewer filters" : "More filters"}
           </button>
