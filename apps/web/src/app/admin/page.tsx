@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { api, EventItem, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { stagger, rise } from "@/components/motion";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { LabelChip, Tape } from "@/components/ui";
 
 type EventForm = {
   eventCode: string; name: string; venue: string; category: string;
@@ -24,6 +25,7 @@ export default function AdminPage() {
   const { user, ready } = useAuth();
   const router = useRouter();
   const toast = useToast();
+  const reduce = useReducedMotion();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [form, setForm] = useState<EventForm>(empty);
   const [editing, setEditing] = useState<string | null>(null);
@@ -79,17 +81,28 @@ export default function AdminPage() {
   const field = (k: keyof EventForm, label: string, type = "text") => (
     <div>
       <label htmlFor={"f-" + k} className="mb-1 block font-mono text-[10px] font-bold uppercase tracking-wider text-inksoft">{label}</label>
-      <input id={"f-" + k} type={type} required value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="field" />
+      <input id={"f-" + k} type={type} required value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="field-pill w-full" />
     </div>
   );
 
   return (
-    <div>
-      <p className="eyebrow mb-2">/ Organizer desk /</p>
-      <h1 className="mb-8 font-display text-4xl font-black uppercase tracking-tight">Admin</h1>
-      <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
-        <form onSubmit={save} className="sticker h-fit p-5">
-          <h2 className="mb-4 font-display text-xl font-black">{editing ? "Edit event" : "Create event"}</h2>
+    <div className="relative z-10">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow mb-2">/ Organizer desk /</p>
+          <h1 className="font-display text-4xl font-black uppercase tracking-tight sm:text-5xl">
+            Admin <span className="hl">desk</span>
+          </h1>
+        </div>
+        <LabelChip>{events.length + " events"}</LabelChip>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[400px_1fr]">
+        <form onSubmit={save} className="sticker relative h-fit p-5">
+          <Tape className="-top-2 left-8 -rotate-6" />
+          <h2 className="mb-4 font-display text-xl font-black uppercase tracking-tight">
+            {editing ? "Edit event" : "Create event"}
+          </h2>
           <div className="grid grid-cols-2 gap-3">
             {field("name", "Name")}{field("eventCode", "Code")}
             {field("venue", "Venue")}{field("category", "Category")}
@@ -102,14 +115,23 @@ export default function AdminPage() {
           </div>
         </form>
 
-        <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3">
+        <motion.div
+          variants={stagger}
+          initial={reduce ? false : "hidden"}
+          animate="show"
+          className="space-y-3"
+        >
           {events.map((ev) => (
             <motion.div key={ev.id} variants={rise} className="sticker-sm flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-display font-black text-ink">{ev.name}{" "}
+              <div className="min-w-0">
+                <p className="font-display font-black text-ink">
+                  {ev.name}{" "}
                   <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-inksoft">({ev.eventCode})</span>
                 </p>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-inksoft">{ev.seatsAvailable} seats · ₹{ev.ticketPrice}</p>
+                <p className="truncate text-sm text-inksoft">{ev.venue} · {ev.category}</p>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-inksoft">
+                  {ev.seatsAvailable} seats · ₹{ev.ticketPrice}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => addSeats(ev.id)} className="btn-ghost !px-3 !py-2">+ Seats</button>
@@ -118,13 +140,19 @@ export default function AdminPage() {
               </div>
             </motion.div>
           ))}
+          {events.length === 0 && (
+            <div className="sticker py-12 text-center">
+              <p className="font-display text-xl font-black">No events yet</p>
+              <p className="mt-1 text-sm text-inksoft">Create the first one on the left.</p>
+            </div>
+          )}
         </motion.div>
       </div>
 
       <ConfirmDialog
         open={!!pendingDelete}
         title="Delete this event?"
-        body={pendingDelete ? `"${pendingDelete.name}" will be removed. This cannot be undone.` : ""}
+        body={pendingDelete ? '"' + pendingDelete.name + '" will be removed. This cannot be undone.' : ""}
         confirmLabel="Delete event"
         risk
         onConfirm={confirmDelete}
