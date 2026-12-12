@@ -20,9 +20,11 @@ async function capture(viewport, suffix) {
     await page.waitForURL(WEB + "/");
   }
 
-  await page.goto(WEB + "/login"); await settle(); await shot("01-login");
+  await page.goto(WEB + "/login"); await settle(1400); await shot("01-login");
   await login("user@eventhub.dev");
-  await page.getByText("Blue Note Jazz Night").waitFor(); await settle(1600); await shot("02-events");
+  await page.getByRole("heading", { name: "Event Hub" }).waitFor();
+  await page.getByRole("heading", { name: "Blue Note Jazz Night" }).waitFor();
+  await settle(2000); await shot("02-events");
   await page.getByLabel("Category").selectOption("concert");
   await page.getByRole("button", { name: "Search" }).click(); await settle(1000); await shot("03-events-filtered");
   await page.getByRole("button", { name: "Clear" }).click(); await settle(800);
@@ -30,11 +32,12 @@ async function capture(viewport, suffix) {
   await page.getByRole("button", { name: "Increase tickets" }).click(); await shot("04-booking-modal");
   await page.getByLabel("Number of tickets").fill("0"); await settle(300); await shot("05-booking-validation");
   await page.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("link", { name: "My Bookings" }).click();
-  await page.getByText("Hamlet").waitFor(); await settle(1200); await shot("06-my-bookings");
+  await page.getByRole("link", { name: "My Bookings" }).first().click();
+  await page.getByRole("heading", { name: "Hamlet — a modern retelling" }).waitFor();
+  await settle(1200); await shot("06-my-bookings");
   await page.getByRole("button", { name: "Log out" }).click();
   await login("admin@eventhub.dev");
-  await page.getByRole("link", { name: "Admin" }).click();
+  await page.getByRole("link", { name: "Admin" }).first().click();
   await page.getByText("Create event").waitFor(); await settle(1200); await shot("07-admin");
   await ctx.close();
   console.log("done", suffix || "desktop");
