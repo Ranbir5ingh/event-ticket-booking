@@ -8,7 +8,7 @@ const day = 86_400_000;
 const make = (over: Partial<EventItem> = {}): EventItem => ({
   id: "e1", name: "Jazz Night", eventCode: "JAZZ1", venue: "Blue Hall", category: "concert",
   description: null, dateTime: new Date(Date.now() + day).toISOString(),
-  price: 500, totalSeats: 100, seatsAvailable: 60, ...over,
+  ticketPrice: 500, seatsAvailable: 60, ...over,
 });
 
 describe("EventCard", () => {
@@ -18,7 +18,7 @@ describe("EventCard", () => {
     expect(screen.getByText("Blue Hall")).toBeInTheDocument();
     expect(screen.getByText("concert")).toBeInTheDocument();
     expect(screen.getByText("₹500")).toBeInTheDocument();
-    expect(screen.getByText(/60 of 100 left/i)).toBeInTheDocument();
+    expect(screen.getByText(/60 seats left/i)).toBeInTheDocument();
   });
 
   it("lets a signed-in user start a booking", async () => {
@@ -45,7 +45,7 @@ describe("EventCard", () => {
   });
 
   // New behaviour: urgency cue when few seats remain.
-  it("shows an 'only N left' cue when 10% or fewer seats remain", () => {
+  it("shows an 'only N left' cue when 10 or fewer seats remain", () => {
     render(<EventCard ev={make({ seatsAvailable: 8 })} canBook onBook={() => {}} />);
     expect(screen.getByText(/only 8 left/i)).toBeInTheDocument();
   });
