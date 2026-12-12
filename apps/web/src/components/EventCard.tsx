@@ -2,15 +2,12 @@
 import { motion } from "framer-motion";
 import { rise } from "./motion";
 import { EventItem } from "@/lib/api";
+import { getEventStatus } from "@/lib/eventStatus";
 
 const fmtDate = (d: string) => new Date(d).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export default function EventCard({ ev, onBook, canBook }: { ev: EventItem; onBook: (e: EventItem) => void; canBook: boolean }) {
-  const started = new Date(ev.dateTime).getTime() <= Date.now();
-  const soldOut = ev.seatsAvailable <= 0;
-  // Urgency cue: 10% or fewer seats remain (and the event is still bookable).
-  const lowStock = !soldOut && !started && ev.seatsAvailable <= ev.totalSeats * 0.1;
-  const pct = Math.round((1 - ev.seatsAvailable / Math.max(ev.totalSeats, 1)) * 100);
+  const { started, soldOut, lowStock, percentBooked: pct } = getEventStatus(ev);
   return (
     <motion.article variants={rise} whileHover={{ y: -6 }}
       className="group flex flex-col rounded-2xl border border-white/10 bg-ink-soft p-5 shadow-lg transition-shadow hover:shadow-glow">
