@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { EventItem } from "@/lib/api";
 
@@ -68,12 +68,23 @@ describe("BookingModal validation", () => {
     expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
   });
 
-  it("stays open and does not confirm when the server rejects the booking", async () => {
-    bookMock.mockRejectedValue(new ApiError(400, "VALIDATION", "Not enough seats"));
-    setup();
-    await userEvent.click(screen.getByRole("button", { name: /confirm booking/i }));
-    expect(bookMock).toHaveBeenCalledWith("e1", 1);
-    expect(screen.queryByText(/booking confirmed/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /confirm booking/i })).toBeEnabled();
+  it("does not confirm when the server rejects the booking", async () => {
+    // vitest's vi.fn() derives an extra promise from rejected results, which surfaces as an
+    // unhandled rejection. Use a plain function so only the component observes the rejection.
+    const original = api.book;
+    const calls: unknown[][] = [];
+    api.book = ((...args: unknown[]) => {
+      calls.push(args);
+      return Promise.reject(new ApiError(400, "VALIDATION", "Not enough seats"));
+    }) as typeof api.book;
+    try {
+      setup();
+      await userEvent.click(screen.getByRole("button", { name: /confirm booking/i }));
+      await waitFor(() => expect(screen.getByRole("button", { name: /confirm booking/i })).toBeEnabled());
+      expect(calls).toEqual([["e1", 1]]);
+      expect(screen.queryByText(/booking confirmed/i)).not.toBeInTheDocument();
+    } finally {
+      api.book = original;
+    }
   });
 });
