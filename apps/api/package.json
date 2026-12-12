@@ -14,7 +14,8 @@
     "test:watch": "jest --watch",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "lint": "eslint src test && tsc --noEmit -p tsconfig.json",
-    "seed": "ts-node scripts/seed.ts"
+    "seed": "node scripts/seed.mjs",
+    "start:render": "prisma db push && node scripts/seed.mjs && node dist/main.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
@@ -33,7 +34,8 @@
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "prisma": "^6.1.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
