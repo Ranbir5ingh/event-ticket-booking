@@ -35,6 +35,13 @@ describe("Bookings (e2e)", () => {
     expect((await http().get("/api/bookings/me").set(bearer(user))).body).toHaveLength(1);
     expect((await http().get("/api/bookings/me").set(bearer(other))).body).toHaveLength(0);
   });
+  it("embeds a summary of the event in each listed booking", async () => {
+    const ev = await makeEvent({ eventCode: "BK4B", name: "Embedded Show", venue: "Hall 9", seatsAvailable: 10 });
+    await http().post(`/api/events/${ev.body.id}/book`).set(bearer(user)).send({ tickets: 2 });
+    const [booking] = (await http().get("/api/bookings/me").set(bearer(user))).body;
+    expect(booking.event).toMatchObject({ id: ev.body.id, name: "Embedded Show", venue: "Hall 9" });
+    expect(booking.event.dateTime).toBeDefined();
+  });
   it("cancels a booking and returns seats", async () => {
     const ev = await makeEvent({ eventCode: "BK5", seatsAvailable: 10 });
     const b = await http().post(`/api/events/${ev.body.id}/book`).set(bearer(user)).send({ tickets: 4 });
