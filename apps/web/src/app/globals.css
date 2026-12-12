@@ -98,9 +98,139 @@ body {
   }
 }
 
+
+@layer components {
+  .wordmark {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.86;
+    text-transform: uppercase;
+  }
+  .statement {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .label-chip {
+    @apply inline-flex items-center border-2 border-ink bg-card px-3 py-1.5
+      font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-ink shadow-sticker-sm;
+  }
+  .flag {
+    @apply inline-flex items-center border-2 border-ink px-2 py-0.5
+      font-mono text-[10px] font-bold uppercase tracking-[0.14em];
+  }
+  .flag-low { @apply bg-lime text-ink shadow-sticker-sm -rotate-1; }
+  .flag-high { @apply bg-risk text-white shadow-sticker-sm rotate-1; }
+  .flag-med { @apply bg-hl text-ink shadow-sticker-sm rotate-[1.5deg]; }
+  .datarow {
+    @apply flex items-center justify-between gap-3 border-b-2 border-dashed border-ink/15
+      px-1 py-3 font-mono text-xs tracking-wide;
+  }
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 9999px;
+    background: #16a34a;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  .tape {
+    position: absolute;
+    width: 92px; height: 26px;
+    background: rgba(255, 208, 47, 0.75);
+    border-left: 2px dashed rgba(27, 23, 18, 0.25);
+    border-right: 2px dashed rgba(27, 23, 18, 0.25);
+    box-shadow: 0 1px 2px rgba(27, 23, 18, 0.15);
+    pointer-events: none;
+  }
+  .tape-pink { background: rgba(255, 77, 141, 0.65); }
+  .tape-sky { background: rgba(56, 189, 248, 0.6); }
+  .hl-pink {
+    background-image: linear-gradient(100deg, rgba(255,77,141,0) 0.5%, rgba(255,77,141,0.55) 3%, rgba(255,77,141,0.55) 97%, rgba(255,77,141,0) 99.5%);
+    padding: 0 0.12em;
+  }
+  .ticket-stub {
+    @apply sticker relative overflow-hidden;
+    border-left-width: 0;
+  }
+  .ticket-stub::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 14px;
+    background:
+      radial-gradient(circle at 0 10px, transparent 6px, #1b1712 6.5px, #1b1712 8px, transparent 8.5px) 0 0 / 14px 20px repeat-y;
+    mask-image: linear-gradient(#000, #000);
+  }
+  .category-strip {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+  }
+}
+
+.event-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.55;
+}
+.event-rain-inner {
+  display: flex;
+  gap: 3.5rem;
+  width: max-content;
+  animation: raindrift 110s linear infinite;
+}
+.event-rain-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(27, 23, 18, 0.16);
+  white-space: nowrap;
+}
+@keyframes raindrift { to { transform: translateY(-50%); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
+}
+.floaty { animation: floaty 5s ease-in-out infinite; }
+@keyframes burst-wiggle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+.burst-wiggle { animation: burst-wiggle 3.2s ease-in-out infinite; }
+
+.field-pill {
+  @apply border-2 border-ink bg-card px-3 py-2 text-sm text-ink outline-none
+    shadow-sticker-sm transition-shadow focus:shadow-sticker;
+}
+input[type="date"].field-pill,
+input[type="datetime-local"].field {
+  color-scheme: light;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-rain-inner, .floaty, .burst-wiggle, .live-dot {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+  .event-rain-inner, .floaty, .burst-wiggle, .live-dot { animation: none !important; }
 }
