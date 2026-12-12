@@ -40,14 +40,18 @@ animated booking experience.
 
 ## Screenshots
 
+Paper-tear / sticker UI (same language as [ranbirsingh.dev](https://ranbirsingh.dev) and [rtoshield.tech](https://rtoshield.tech)). Desktop + mobile captures in `docs/screenshots/`; design-reference captures of those sites in `docs/design-refs/`.
+
 | | |
 |---|---|
 | ![Events](docs/screenshots/02-events.png) | ![Booking modal](docs/screenshots/04-booking-modal.png) |
-| *Events dashboard + filter bar* | *Booking modal with ticket stepper* |
+| *Events + filter bar (desktop)* | *Booking modal + ticket stepper* |
 | ![Validation](docs/screenshots/05-booking-validation.png) | ![My Bookings](docs/screenshots/06-my-bookings.png) |
-| *Client-side ticket validation* | *My Bookings (cancel when allowed)* |
+| *Ticket validation* | *My Bookings + cancel confirm* |
 | ![Admin](docs/screenshots/07-admin.png) | ![Login](docs/screenshots/01-login.png) |
-| *Admin: create / edit / delete / +seats* | *Login* |
+| *Admin master-detail* | *Login* |
+| ![Events mobile](docs/screenshots/02-events-mobile.png) | ![Bookings mobile](docs/screenshots/06-my-bookings-mobile.png) |
+| *Events (mobile)* | *My Bookings (mobile)* |
 
 ---
 
