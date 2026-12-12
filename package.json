@@ -1,0 +1,9 @@
+{
+  "name": "eventhub-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Event Ticket Booking System — NestJS API + Next.js web (TDD kata)",
+  "workspaces": [
+    "apps/*"
+  ]
+}
