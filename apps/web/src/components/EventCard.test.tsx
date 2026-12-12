@@ -4,10 +4,9 @@ import userEvent from "@testing-library/user-event";
 import type { EventItem } from "@/lib/api";
 import EventCard from "./EventCard";
 
-const day = 86_400_000;
 const make = (over: Partial<EventItem> = {}): EventItem => ({
   id: "e1", name: "Jazz Night", eventCode: "JAZZ1", venue: "Blue Hall", category: "concert",
-  dateTime: new Date(Date.now() + day).toISOString(),
+  dateTime: new Date(2030, 5, 15, 19, 30, 0).toISOString(),
   ticketPrice: 500, seatsAvailable: 60, ...over,
 });
 
@@ -44,7 +43,6 @@ describe("EventCard", () => {
     expect(screen.getByRole("button", { name: /sign in to book/i })).toBeDisabled();
   });
 
-  // New behaviour: urgency cue when few seats remain.
   it("shows an 'only N left' cue when 10 or fewer seats remain", () => {
     render(<EventCard ev={make({ seatsAvailable: 8 })} canBook onBook={() => {}} />);
     expect(screen.getByText(/only 8 left/i)).toBeInTheDocument();
@@ -55,5 +53,18 @@ describe("EventCard", () => {
     expect(screen.queryByText(/only \d+ left/i)).not.toBeInTheDocument();
     rerender(<EventCard ev={make({ seatsAvailable: 0 })} canBook onBook={() => {}} />);
     expect(screen.queryByText(/only \d+ left/i)).not.toBeInTheDocument();
+  });
+
+  it("shows an editorial date block with a big day number and mono month", () => {
+    render(<EventCard ev={make()} canBook onBook={() => {}} />);
+    expect(screen.getByTestId("event-day")).toHaveTextContent("15");
+    expect(screen.getByTestId("event-month")).toHaveTextContent(/jun/i);
+  });
+
+  it("puts tape on the featured card only", () => {
+    const { rerender } = render(<EventCard ev={make()} canBook onBook={() => {}} featured />);
+    expect(screen.getByTestId("featured-tape")).toBeInTheDocument();
+    rerender(<EventCard ev={make()} canBook onBook={() => {}} />);
+    expect(screen.queryByTestId("featured-tape")).not.toBeInTheDocument();
   });
 });
