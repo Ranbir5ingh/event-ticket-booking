@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -26,8 +27,13 @@ describe("TicketStepper", () => {
   });
 
   it("reports typed values as numbers", async () => {
+    // The input is controlled, so drive it through real state like the modal does.
     const onChange = vi.fn();
-    render(<TicketStepper value={1} max={10} onChange={onChange} />);
+    function Harness() {
+      const [v, setV] = useState(1);
+      return <TicketStepper value={v} max={10} onChange={(n) => { onChange(n); setV(n); }} />;
+    }
+    render(<Harness />);
     const input = screen.getByLabelText(/number of tickets/i);
     await userEvent.clear(input);
     await userEvent.type(input, "7");
