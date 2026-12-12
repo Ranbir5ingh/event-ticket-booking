@@ -20,6 +20,24 @@ animated booking experience.
 
 ---
 
+
+## Live demo (free tiers)
+
+| | URL |
+|--|-----|
+| **Web** | https://event-ticket-booking-gray.vercel.app |
+| **API** | https://eventhub-api-live.onrender.com |
+| **Swagger** | https://eventhub-api-live.onrender.com/docs |
+| **Health** | https://eventhub-api-live.onrender.com/health |
+
+### Demo logins
+| Email | Password | Role |
+|-------|----------|------|
+| `admin@eventhub.dev` | `Password123` | ADMIN |
+| `user@eventhub.dev` | `Password123` | USER |
+
+> **Free-tier notes:** The Render free instance **sleeps after inactivity** (first request can take ~30–60s). SQLite lives on the ephemeral filesystem, so **demo data is re-seeded on every restart**. Nothing billable was used — a new Render web service and a new Vercel project only; existing projects were left untouched.
+
 ## Screenshots
 
 | | |

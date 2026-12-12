@@ -53,11 +53,11 @@ cancellation (owner, before start, returns seats, not twice) · **no overselling
 ## 6. Deliverables
 | Req | Status |
 |-----|--------|
-| Public repo **or** git bundle | ✅ both (repo pushed; `EventHub-monorepo.bundle` in store) |
+| Public repo **or** git bundle | ✅ https://github.com/Ranbir5ingh/event-ticket-booking + store bundle |
 | README (explanation, setup, screenshots, My AI Usage) | ✅ |
 | Test report | ✅ `docs/TEST_REPORT.md` |
 | prompts/ at root | ✅ |
-| Live deployment (optional) | ⚠️ not deployed (free-tier only unless asked) |
+| Live deployment (optional) | ✅ Web on Vercel + API on Render (free); see README Live demo |
 | Fresh repo, first commit after assessment date | ✅ new repo, 12 Dec 2026 |
 | No reuse/plagiarism | ✅ original |
 
