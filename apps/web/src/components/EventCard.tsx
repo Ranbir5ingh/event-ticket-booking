@@ -8,6 +8,8 @@ const fmtDate = (d: string) => new Date(d).toLocaleString(undefined, { dateStyle
 export default function EventCard({ ev, onBook, canBook }: { ev: EventItem; onBook: (e: EventItem) => void; canBook: boolean }) {
   const started = new Date(ev.dateTime).getTime() <= Date.now();
   const soldOut = ev.seatsAvailable <= 0;
+  // Urgency cue: 10% or fewer seats remain (and the event is still bookable).
+  const lowStock = !soldOut && !started && ev.seatsAvailable <= ev.totalSeats * 0.1;
   const pct = Math.round((1 - ev.seatsAvailable / Math.max(ev.totalSeats, 1)) * 100);
   return (
     <motion.article variants={rise} whileHover={{ y: -6 }}
@@ -17,6 +19,7 @@ export default function EventCard({ ev, onBook, canBook }: { ev: EventItem; onBo
         <span className="text-lg font-bold text-white">₹{ev.price}</span>
       </div>
       <h3 className="mb-1 text-lg font-semibold text-white">{ev.name}</h3>
+      {lowStock && <p className="mb-1 text-xs font-medium text-amber-300">Only {ev.seatsAvailable} left</p>}
       <p className="text-sm text-white/50">{ev.venue}</p>
       <p className="mb-4 text-sm text-white/40">{fmtDate(ev.dateTime)}</p>
       <div className="mt-auto">
