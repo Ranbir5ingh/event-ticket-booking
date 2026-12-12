@@ -7,7 +7,7 @@ import EventCard from "./EventCard";
 const day = 86_400_000;
 const make = (over: Partial<EventItem> = {}): EventItem => ({
   id: "e1", name: "Jazz Night", eventCode: "JAZZ1", venue: "Blue Hall", category: "concert",
-  description: null, dateTime: new Date(Date.now() + day).toISOString(),
+  dateTime: new Date(Date.now() + day).toISOString(),
   ticketPrice: 500, seatsAvailable: 60, ...over,
 });
 

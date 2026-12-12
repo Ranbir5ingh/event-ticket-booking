@@ -54,7 +54,7 @@ export default function BookingModal({ ev, onClose, onBooked }: Props) {
               <p role={error ? "alert" : undefined} className="mb-3 min-h-5 text-sm text-rose-300">{error}</p>
               <div className="mb-5 flex justify-between rounded-xl bg-white/5 px-4 py-3 text-white">
                 <span className="text-white/60">Total</span>
-                <span className="text-xl font-bold">{error ? "—" : "₹" + ev.price * tickets}</span>
+                <span className="text-xl font-bold">{error ? "—" : "₹" + ev.ticketPrice * tickets}</span>
               </div>
               <div className="flex gap-3">
                 <button onClick={onClose} className="flex-1 rounded-xl border border-white/15 py-2.5 text-sm text-white/70 hover:bg-white/10">Cancel</button>

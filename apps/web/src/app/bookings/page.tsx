@@ -48,7 +48,8 @@ export default function BookingsPage() {
                   <span className={"rounded-full px-2.5 py-1 text-xs font-medium " + (active ? "bg-emerald-500/15 text-emerald-300" : "bg-white/10 text-white/50")}>{b.status}</span>
                 </div>
                 <p className="text-sm text-white/50">{b.event.venue}</p>
-                <p className="mb-3 text-sm text-white/40">{new Date(b.event.dateTime).toLocaleString()}</p>
+                <p className="text-sm text-white/40">{new Date(b.event.dateTime).toLocaleString()}</p>
+                <p className="mb-3 text-xs text-white/30">Booked {new Date(b.bookedAt).toLocaleString()}</p>
                 <div className="flex items-center justify-between border-t border-white/10 pt-3">
                   <span className="text-sm text-white/60">{b.tickets} ticket(s) · <span className="font-semibold text-white">₹{b.totalPrice}</span></span>
                   {active && !started && (

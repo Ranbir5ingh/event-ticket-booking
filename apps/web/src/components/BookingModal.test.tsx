@@ -12,7 +12,7 @@ import BookingModal from "./BookingModal";
 
 const ev: EventItem = {
   id: "e1", name: "Jazz Night", eventCode: "JAZZ1", venue: "Blue Hall", category: "concert",
-  description: null, dateTime: new Date(Date.now() + 86_400_000).toISOString(),
+  dateTime: new Date(Date.now() + 86_400_000).toISOString(),
   ticketPrice: 500, seatsAvailable: 5,
 };
 const bookMock = vi.mocked(api.book);

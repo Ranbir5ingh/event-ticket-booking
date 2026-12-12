@@ -30,7 +30,8 @@ describe("api client", () => {
   });
 
   it("surfaces the API's { error: { code, message } } envelope as ApiError", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: "CONFLICT", message: "Duplicate code" } }), { status: 409 })));
+    // A fresh Response per call: a body can only be read once.
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: { code: "CONFLICT", message: "Duplicate code" } }), { status: 409 })));
     await expect(api.createEvent({ eventCode: "X" })).rejects.toMatchObject({ status: 409, code: "CONFLICT", message: "Duplicate code" });
     await expect(api.createEvent({ eventCode: "X" })).rejects.toBeInstanceOf(ApiError);
   });
