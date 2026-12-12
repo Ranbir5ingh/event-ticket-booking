@@ -34,13 +34,13 @@ export default function LoginPage() {
         <p className="mb-6 text-sm text-white/50">Access your bookings and more.</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm text-white/60">Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+            <label htmlFor="email" className="mb-1 block text-sm text-white/60">Email</label>
+            <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand" />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-white/60">Password</label>
-            <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
+            <label htmlFor="password" className="mb-1 block text-sm text-white/60">Password</label>
+            <input id="password" type="password" autoComplete="current-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand" />
           </div>
           

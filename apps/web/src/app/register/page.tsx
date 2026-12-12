@@ -34,18 +34,18 @@ export default function RegisterPage() {
         <p className="mb-6 text-sm text-white/50">Join EventHub in seconds.</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm text-white/60">Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+            <label htmlFor="email" className="mb-1 block text-sm text-white/60">Email</label>
+            <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand" />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-white/60">Password</label>
-            <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
+            <label htmlFor="password" className="mb-1 block text-sm text-white/60">Password</label>
+            <input id="password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand" />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-white/60">Account type</label>
-            <select value={role} onChange={(e) => setRole(e.target.value)}
+            <label htmlFor="role" className="mb-1 block text-sm text-white/60">Account type</label>
+            <select id="role" value={role} onChange={(e) => setRole(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand">
               <option value="USER">Attendee</option>
               <option value="ADMIN">Organizer (admin)</option>
