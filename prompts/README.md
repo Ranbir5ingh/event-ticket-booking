@@ -13,3 +13,4 @@ Tool: **Grok Bot** (AI coding assistant), under the candidate's direction.
 |------|---------|
 | `session-01-api-tdd.md` | NestJS API, domain rules, auth/events/bookings, concurrency fix |
 | `session-02-web-tdd.md` | Next.js UI, Vitest component tests, API-contract alignment, screenshots |
+| `session-03-ux-cleanup-and-seed.md` | Single top bar, brand mark, loading/retry states, idempotent showcase seed |

@@ -39,7 +39,7 @@ cancellation (owner, before start, returns seats, not twice) · **no overselling
 | Req | Status |
 |-----|--------|
 | TDD Red-Green-Refactor in history | ✅ Domain rules, SerialQueue, TicketStepper, BookingModal, EventCard, getEventStatus, login labels — real red then green commits with real timestamps. **No fabricated/backdated history.** |
-| High, meaningful coverage | ✅ 70 tests |
+| High, meaningful coverage | ✅ 120 tests |
 | Clean code, SOLID, documented | ✅ |
 | Git with clear, frequent commits | ✅ conventional commits |
 

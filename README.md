@@ -10,7 +10,7 @@ animated booking experience.
 | `apps/api` | **NestJS 11** · TypeScript (strict) · **Prisma 6** + SQLite (Postgres-ready) · JWT + Passport · bcrypt · class-validator · Helmet · @nestjs/throttler · Swagger/OpenAPI · ESLint 9 |
 | `apps/web` | **Next.js 15.5** (App Router) · **React 19** · TypeScript (strict) · Tailwind CSS · **Framer Motion** · Vitest + Testing Library · ESLint 9 |
 
-**Tests:** **35 web** (Vitest) + **35 API** (11 unit + 24 e2e) = **70 green**.
+**Tests:** **71 web** (Vitest) + **49 API** (19 unit + 30 e2e) = **120 green**.
 `npm audit --omit=dev` → **0** vulnerabilities. High/critical: **0** (dev-tooling moderates from Jest/glob only).
 
 > **Why a dedicated NestJS backend?** Auth, role-based authorization, admin CRUD and
@@ -36,7 +36,9 @@ animated booking experience.
 | `admin@eventhub.dev` | `Password123` | ADMIN |
 | `user@eventhub.dev` | `Password123` | USER |
 
-> **Free-tier notes:** The Render free instance **sleeps after inactivity** (first request can take ~30–60s). SQLite lives on the ephemeral filesystem, so **demo data is re-seeded on every restart**. Nothing billable was used — a new Render web service and a new Vercel project only; existing projects were left untouched.
+The live app is pre-seeded with **16 upcoming events** (concerts, conferences, sports, theatre, workshops across Indian cities, ₹300–₹4,200, dated relative to today so the board never goes stale — including one sold-out and several nearly-sold-out events) and **30 sample bookings** across seven demo users, so *My Bookings* and the admin desk are populated from the first visit. The login page has one-tap **Demo → User / Admin** buttons.
+
+> **Free-tier notes:** The Render free instance **sleeps after inactivity** (first request can take ~30–60s) — the web app shows skeletons and retries automatically while it wakes. SQLite lives on the ephemeral filesystem, so **the idempotent demo seed runs on every boot** (see [Demo data](#demo-data)). Nothing billable was used — a new Render web service and a new Vercel project only; existing projects were left untouched.
 
 ## Screenshots
 
@@ -52,6 +54,8 @@ Paper-tear / sticker UI (same language as [ranbirsingh.dev](https://ranbirsingh.
 | *Admin master-detail* | *Login* |
 | ![Events mobile](docs/screenshots/02-events-mobile.png) | ![Bookings mobile](docs/screenshots/06-my-bookings-mobile.png) |
 | *Events (mobile)* | *My Bookings (mobile)* |
+| ![Mobile menu](docs/screenshots/08-menu-mobile.png) | ![Home](docs/screenshots/00-home-mobile.png) |
+| *One floating bar → menu sheet (mobile)* | *Signed-out home with the live board (mobile)* |
 
 ---
 
@@ -91,7 +95,7 @@ npm install
 cd apps/api
 cp .env.example .env
 npx prisma generate && npx prisma db push
-npm run seed                   # demo data (optional)
+npm run seed                   # demo data — idempotent, safe to re-run
 npm run start:dev              # http://localhost:4000  (docs at /docs)
 npm test                       # unit
 npm run test:e2e               # e2e (Supertest, serial)
@@ -109,6 +113,14 @@ npm run lint && npx tsc --noEmit && npm run build
 |-------|----------|------|
 | `admin@eventhub.dev` | `Password123` | ADMIN |
 | `user@eventhub.dev` | `Password123` | USER |
+| `aarav@` / `meera@` / `kabir@` / `ananya@` / `rohan@eventhub.dev` | `Password123` | USER (own bookings, for realistic admin/seat counts) |
+
+### Demo data
+`apps/api/src/seed/` — `demo-data.ts` (pure, clock-injected data builder), `seed-demo.ts` (seeder), `run.ts` (CLI).
+- **Date-relative:** every event is placed N days after *now* at an Asia/Kolkata wall-clock time, so the board is always in the future.
+- **Idempotent & additive:** runs on every boot (`CMD` in the Dockerfile → `node dist/seed/run.js`). It only creates what is missing — users by email, events by `eventCode`, one demo booking per user+event — and never overwrites visitor data. A seeded event that has already passed is moved back into the future.
+- **Consistent seats:** confirmed demo bookings decrement seats, so counts are exactly what the booking rules would produce (1 sold out, 4 nearly sold out).
+- Covered by `src/seed/demo-data.spec.ts` and `test/seed.e2e-spec.ts`.
 
 | Env var | Purpose |
 |---------|---------|
@@ -123,7 +135,7 @@ npm run lint && npx tsc --noEmit && npm run build
 
 ## API reference
 
-`/api/events` and `/api/bookings` require `Authorization: Bearer <token>`. 🔒 = admin.
+`/api/events` and `/api/bookings` require `Authorization: Bearer <token>` (as the assessment specifies). 🔒 = admin.
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -137,6 +149,7 @@ npm run lint && npx tsc --noEmit && npm run build
 | POST | `/api/events/:id/add-seats` | 🔒 Add seats (`{ seats }`) |
 | POST | `/api/events/:id/book` | Book tickets (`{ tickets }`) |
 | GET | `/api/bookings/me` | My bookings (each includes the event) |
+| GET | `/api/public/events`, `/api/public/events/search` | *Extra, read-only, no auth* — the same upcoming-events data, so signed-out visitors see the live board before signing in. Nothing here can book or write; the protected routes above are unchanged. |
 | POST | `/api/bookings/:id/cancel` | Cancel my booking |
 
 ---
@@ -193,10 +206,10 @@ Session history: [`prompts/`](prompts/).
 │   ├── api/          NestJS + Prisma (TDD)
 │   │   ├── src/{common,config,prisma,auth,events,bookings}
 │   │   ├── test/     e2e (auth, events, bookings, concurrency)
-│   │   └── scripts/seed.ts
+│   │   └── src/seed/     idempotent showcase data (+ spec)
 │   └── web/          Next.js App Router + Tailwind + Framer Motion
 │       └── src/{app,components,context,lib}  (+ Vitest specs)
-├── docs/{TEST_REPORT,REQUIREMENTS_CHECKLIST,screenshots/}
+├── docs/{TEST_REPORT,REQUIREMENTS_CHECKLIST,DESIGN_SYSTEM,screenshots/}
 ├── prompts/          AI session history
-└── scripts/screenshots.mjs
+└── scripts/{screenshots,build-brand}.mjs
 ```
