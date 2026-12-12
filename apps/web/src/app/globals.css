@@ -154,15 +154,10 @@ body {
   .ticket-stub {
     @apply sticker relative overflow-hidden;
     border-left-width: 0;
-  }
-  .ticket-stub::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 14px;
-    background:
-      radial-gradient(circle at 0 10px, transparent 6px, #1b1712 6.5px, #1b1712 8px, transparent 8.5px) 0 0 / 14px 20px repeat-y;
-    mask-image: linear-gradient(#000, #000);
+    background-image: radial-gradient(circle at 0 12px, transparent 7px, #1b1712 7.5px, #1b1712 8.5px, transparent 9px);
+    background-size: 16px 24px;
+    background-repeat: repeat-y;
+    background-position: left top;
   }
   .category-strip {
     position: absolute;
@@ -202,6 +197,17 @@ body {
   50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
 }
 .floaty { animation: floaty 5s ease-in-out infinite; }
+
+.reveal-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.reveal-line {
+  display: block;
+  will-change: transform;
+}
+
 @keyframes burst-wiggle {
   0%, 100% { transform: rotate(-4deg); }
   50% { transform: rotate(4deg); }
