@@ -23,4 +23,13 @@ describe("Login page", () => {
     expect(login).toHaveBeenCalledWith("user@eventhub.dev", "Password123");
     expect(push).toHaveBeenCalledWith("/");
   });
+
+  it("fills the demo credentials with one tap and has no logo of its own", async () => {
+    const { container } = render(<LoginPage />);
+    await userEvent.click(screen.getByRole("button", { name: "Admin" }));
+    expect(screen.getByLabelText("Email")).toHaveValue("admin@eventhub.dev");
+    expect(screen.getByLabelText("Password")).toHaveValue("Password123");
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.queryByText("EventHub")).toBeNull();
+  });
 });

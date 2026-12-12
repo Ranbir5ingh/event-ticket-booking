@@ -32,4 +32,24 @@ describe("LiveBoard", () => {
     act(() => { vi.advanceTimersByTime(2600); });
     expect(screen.getByText("Show 1")).toBeInTheDocument();
   });
+
+  it("shows skeleton rows — not the empty message — while the API is loading or waking", () => {
+    const { rerender } = render(<LiveBoard events={[]} status="loading" />);
+    expect(screen.getByTestId("board-skeleton")).toBeInTheDocument();
+    expect(screen.queryByText(/no upcoming events/i)).toBeNull();
+    rerender(<LiveBoard events={[]} status="waking" />);
+    expect(screen.getByText(/waking the demo server/i)).toBeInTheDocument();
+    expect(screen.queryByText(/no upcoming events/i)).toBeNull();
+  });
+
+  it("says the board is empty only when the API answered with zero events", () => {
+    render(<LiveBoard events={[]} status="ready" />);
+    expect(screen.getByText(/no upcoming events yet/i)).toBeInTheDocument();
+  });
+
+  it("does not claim emptiness when loading failed", () => {
+    render(<LiveBoard events={[]} status="error" />);
+    expect(screen.getByText(/couldn't load the board/i)).toBeInTheDocument();
+    expect(screen.queryByText(/no upcoming events/i)).toBeNull();
+  });
 });

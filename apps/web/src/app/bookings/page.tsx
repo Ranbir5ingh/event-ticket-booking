@@ -1,12 +1,14 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, Booking, ApiError } from "@/lib/api";
+import { useLoader } from "@/lib/useLoader";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { stagger, settle } from "@/components/motion";
-import { CardSkeleton } from "@/components/Skeleton";
+import { CardSkeletonGrid, ErrorCard, WakeNotice } from "@/components/Skeleton";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { Tape } from "@/components/ui";
 
@@ -15,24 +17,18 @@ export default function BookingsPage() {
   const router = useRouter();
   const toast = useToast();
   const reduce = useReducedMotion();
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
   const [pendingCancel, setPendingCancel] = useState<Booking | null>(null);
+  const { data, status, error, reload } = useLoader<Booking[]>(api.myBookings, ready && !!user);
+  const bookings = data ?? [];
+  const pending = !ready || !user || status === "loading" || status === "waking";
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try { setBookings(await api.myBookings()); }
-    catch (e) { toast(e instanceof ApiError ? e.message : "Failed to load", "error"); }
-    finally { setLoading(false); }
-  }, [toast]);
-
-  useEffect(() => { if (ready && !user) router.push("/login"); else if (ready) load(); }, [ready, user, router, load]);
+  useEffect(() => { if (ready && !user) router.push("/login"); }, [ready, user, router]);
 
   const confirmCancel = async () => {
     if (!pendingCancel) return;
     const id = pendingCancel.id;
     setPendingCancel(null);
-    try { await api.cancel(id); toast("Booking cancelled — seats returned", "success"); load(); }
+    try { await api.cancel(id); toast("Booking cancelled — seats returned", "success"); reload({ silent: true }); }
     catch (e) { toast(e instanceof ApiError ? e.message : "Cancel failed", "error"); }
   };
 
@@ -44,12 +40,16 @@ export default function BookingsPage() {
       </h1>
       <p className="mb-8 max-w-lg text-sm text-inksoft">Ticket stubs for everything you have locked in. Cancel before the event starts to free seats.</p>
 
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)}</div>
+      <WakeNotice status={status} />
+      {pending ? (
+        <CardSkeletonGrid count={4} className="sm:grid-cols-2" />
+      ) : status === "error" ? (
+        <ErrorCard message={error} onRetry={() => reload()} />
       ) : bookings.length === 0 ? (
-        <div className="sticker py-16 text-center">
+        <div className="sticker px-6 py-16 text-center">
           <p className="font-display text-2xl font-black">No bookings yet.</p>
           <p className="mt-2 text-sm text-inksoft">Pick something from Events when you are ready.</p>
+          <Link href="/" className="btn-go mt-6 !min-h-[44px]">Browse events</Link>
         </div>
       ) : (
         <motion.div

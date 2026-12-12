@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { api, EventItem, ApiError } from "@/lib/api";
+import { useLoader } from "@/lib/useLoader";
+import { CardSkeletonGrid, ErrorCard, WakeNotice } from "@/components/Skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { stagger, rise } from "@/components/motion";
@@ -26,19 +28,19 @@ export default function AdminPage() {
   const router = useRouter();
   const toast = useToast();
   const reduce = useReducedMotion();
-  const [events, setEvents] = useState<EventItem[]>([]);
   const [form, setForm] = useState<EventForm>(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<EventItem | null>(null);
 
-  const load = useCallback(async () => {
-    try { setEvents(await api.listEvents()); } catch { /* leave empty */ }
-  }, []);
+  const isAdmin = ready && user?.role === "ADMIN";
+  const { data, status, error, reload } = useLoader<EventItem[]>(api.listEvents, isAdmin);
+  const events = data ?? [];
+  const pending = !isAdmin || status === "loading" || status === "waking";
+  const load = () => reload({ silent: true });
 
   useEffect(() => {
     if (ready && (!user || user.role !== "ADMIN")) router.push("/");
-    else if (ready) load();
-  }, [ready, user, router, load]);
+  }, [ready, user, router]);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +96,7 @@ export default function AdminPage() {
             Admin <span className="hl">desk</span>
           </h1>
         </div>
-        <LabelChip>{events.length + " events"}</LabelChip>
+        <LabelChip>{pending ? "Loading…" : events.length + " events"}</LabelChip>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[400px_1fr]">
@@ -121,7 +123,14 @@ export default function AdminPage() {
           animate="show"
           className="space-y-3"
         >
-          {events.map((ev) => (
+          {pending ? (
+            <>
+              <WakeNotice status={status} />
+              <CardSkeletonGrid count={4} className="grid-cols-1" />
+            </>
+          ) : status === "error" ? (
+            <ErrorCard message={error} onRetry={() => reload()} />
+          ) : events.map((ev) => (
             <motion.div key={ev.id} variants={rise} className="sticker-sm flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-display font-black text-ink">
@@ -140,7 +149,7 @@ export default function AdminPage() {
               </div>
             </motion.div>
           ))}
-          {events.length === 0 && (
+          {status === "ready" && events.length === 0 && (
             <div className="sticker py-12 text-center">
               <p className="font-display text-xl font-black">No events yet</p>
               <p className="mt-1 text-sm text-inksoft">Create the first one on the left.</p>

@@ -40,6 +40,11 @@ export default function LoginPage() {
           {busy ? "Please wait…" : "Sign in"}
         </button>
       </form>
+      <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Demo accounts">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-inksoft">Demo</span>
+        <button type="button" className="btn-ghost !min-h-[40px] !px-3 !py-1.5" onClick={() => { setEmail("user@eventhub.dev"); setPassword("Password123"); }}>User</button>
+        <button type="button" className="btn-ghost !min-h-[40px] !px-3 !py-1.5" onClick={() => { setEmail("admin@eventhub.dev"); setPassword("Password123"); }}>Admin</button>
+      </div>
       <p className="mt-5 text-center text-sm text-inksoft">
         New here?{" "}
         <Link href="/register" className="font-bold text-ink underline decoration-2 underline-offset-2">Create one</Link>

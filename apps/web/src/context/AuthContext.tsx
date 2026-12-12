@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { api, tokenStore, User } from "@/lib/api";
+import { api, tokenStore, User, warmUp } from "@/lib/api";
 
 type AuthCtx = {
   user: User | null; ready: boolean;
@@ -21,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    warmUp();
     const t = tokenStore.get();
     if (t) setUser(decode(t));
     setReady(true);

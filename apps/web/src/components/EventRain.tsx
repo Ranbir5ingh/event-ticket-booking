@@ -3,17 +3,17 @@ import { useMemo } from "react";
 
 /** Faint mono background field — patterned after RTO Shield's OrderRain. */
 const TOKENS = [
-  "COLD-26 · ₹4500 · concert · 240 seats",
+  "SUNB-02 · ₹2499 · concert · Mumbai",
   "JAZZ-01 · ₹800 · Piano Man · LOW",
-  "DEVC-26 · ₹2500 · conference",
-  "TDD-WS · Incubyte HQ · 35 left",
-  "IPL-FIN · ₹3000 · sports",
-  "HOOP-3 · SOLD OUT",
-  "HAML-01 · theatre · Mumbai",
-  "IMPR-07 · ₹450 · ONLY 7 LEFT",
+  "DEVC-05 · ₹2500 · conference",
+  "TDDW-14 · Incubyte HQ · workshop",
+  "IPLF-07 · ₹3000 · sports",
+  "HOOP-08 · SOLD OUT",
+  "HAML-11 · theatre · Mumbai",
+  "IMPR-12 · ₹450 · ONLY 3 LEFT",
   "BOOK · CONFIRM · CANCEL",
   "SEATS · EVENTCODE · VENUE",
-  "₹1200 · workshop · Ahmedabad",
+  "MRTH-09 · ₹900 · Marine Drive",
   "LIVE · UPCOMING · BOOKED",
 ];
 

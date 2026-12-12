@@ -2,9 +2,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { EventItem } from "@/lib/api";
 import { getEventStatus, LOW_STOCK_THRESHOLD } from "@/lib/eventStatus";
+import { LoadStatus } from "@/lib/useLoader";
 import { Flag, Tape } from "./ui";
+import { RowSkeleton } from "./Skeleton";
 
-type Props = { events: EventItem[] };
+type Props = { events: EventItem[]; status?: LoadStatus };
 
 function band(ev: EventItem): { label: "HIGH" | "MED" | "LOW"; tone: "high" | "med" | "low" } {
   const { soldOut, lowStock } = getEventStatus(ev);
@@ -14,7 +16,7 @@ function band(ev: EventItem): { label: "HIGH" | "MED" | "LOW"; tone: "high" | "m
 }
 
 /** Tilted paper "live board" — patterned after RTO Shield's LiveScan sticker. */
-export default function LiveBoard({ events }: Props) {
+export default function LiveBoard({ events, status = "ready" }: Props) {
   const feed = useMemo(
     () => events.filter((e) => new Date(e.dateTime).getTime() > Date.now()).slice(0, 8),
     [events],
@@ -40,9 +42,19 @@ export default function LiveBoard({ events }: Props) {
         </span>
         <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-inksoft">Upcoming</span>
       </div>
+      {status === "loading" || status === "waking" ? (
+        <>
+          <RowSkeleton />
+          <p className="px-5 pb-4 font-mono text-[10px] uppercase tracking-wider text-inksoft">
+            {status === "waking" ? "Waking the demo server…" : "Loading the board…"}
+          </p>
+        </>
+      ) : (
       <div key={tick} className="px-2 py-1">
         {rows.length === 0 ? (
-          <p className="px-3 py-6 font-mono text-xs text-inksoft">No upcoming events yet.</p>
+          <p className="px-3 py-6 font-mono text-xs text-inksoft">
+            {status === "error" ? "Couldn't load the board." : "No upcoming events yet."}
+          </p>
         ) : (
           rows.map((ev) => {
             const b = band(ev);
@@ -60,6 +72,7 @@ export default function LiveBoard({ events }: Props) {
           })
         )}
       </div>
+      )}
     </div>
   );
 }

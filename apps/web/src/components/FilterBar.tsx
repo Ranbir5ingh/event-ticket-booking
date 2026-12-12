@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { SearchFilters } from "@/lib/api";
 
-const CATEGORIES = ["concert", "conference", "sports", "theatre"];
+const CATEGORIES = ["concert", "conference", "sports", "theatre", "workshop"];
 
 type Props = {
   filters: SearchFilters;

@@ -1,17 +1,18 @@
 "use client";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { api, EventItem, ApiError, SearchFilters } from "@/lib/api";
+import { api, EventItem, SearchFilters } from "@/lib/api";
+import { useLoader } from "@/lib/useLoader";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import EventCard from "@/components/EventCard";
 import BookingModal from "@/components/BookingModal";
-import { CardSkeleton } from "@/components/Skeleton";
+import { CardSkeletonGrid, ErrorCard, WakeNotice } from "@/components/Skeleton";
 import FilterBar from "@/components/FilterBar";
 import LiveBoard from "@/components/LiveBoard";
 import EventRain from "@/components/EventRain";
-import { Starburst, LabelChip, DoodleStar, DoodleArrow } from "@/components/ui";
+import { Starburst, DoodleStar, DoodleArrow } from "@/components/ui";
 import { stagger, pop, spinIn } from "@/components/motion";
 import { getEventStatus } from "@/lib/eventStatus";
 
@@ -25,31 +26,28 @@ export default function Home() {
   const { user, ready } = useAuth();
   const toast = useToast();
   const reduce = useReducedMotion();
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<SearchFilters>({});
+  const [applied, setApplied] = useState<SearchFilters>({});
   const [active, setActive] = useState<EventItem | null>(null);
 
-  const load = useCallback(async (f: SearchFilters = {}) => {
-    setLoading(true);
-    try {
-      const hasFilter = Object.values(f).some((v) => (v ?? "").trim() !== "");
-      setEvents(hasFilter ? await api.searchEvents(f) : await api.listEvents());
-    } catch (e) {
-      toast(e instanceof ApiError ? e.message : "Failed to load events", "error");
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
-
-  useEffect(() => { load(); }, [load]);
+  const isFiltered = Object.values(applied).some((v) => (v ?? "").trim() !== "");
+  const userId = user?.id;
+  // userId is a dependency on purpose: signing in or out switches protected/public endpoints.
+  const fetchEvents = useCallback(
+    () => (isFiltered ? api.searchEvents(applied) : api.listEvents()),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [applied, isFiltered, userId],
+  );
+  const { data, status, error, reload } = useLoader<EventItem[]>(fetchEvents, ready);
+  const events = useMemo(() => data ?? [], [data]);
+  const pending = status === "loading" || status === "waking" || !ready;
 
   const featuredId = useMemo(() => {
     const urgent = events.find((e) => getEventStatus(e).lowStock);
     return (urgent ?? events[0])?.id;
   }, [events]);
 
-  const listedLabel = loading ? "Loading…" : events.length + " listed";
+  const listedLabel = pending ? "Loading…" : status === "error" ? "Unavailable" : events.length + " listed";
 
   return (
     <div className="relative">
@@ -102,19 +100,6 @@ export default function Home() {
           </span>
         </h1>
 
-        <motion.div
-          className="mt-6 flex flex-wrap gap-2.5"
-          variants={stagger}
-          initial={reduce ? false : "hidden"}
-          animate="show"
-        >
-          {["Concerts", "Conferences", "Sports", "Theatre"].map((c) => (
-            <motion.span key={c} variants={pop}>
-              <LabelChip>{c}</LabelChip>
-            </motion.span>
-          ))}
-        </motion.div>
-
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <div>
             <motion.p
@@ -142,11 +127,7 @@ export default function Home() {
             >
               <a href="#events" className="btn-go">Browse events</a>
               {!user && <Link href="/register" className="btn-ghost">Create account</Link>}
-              {user && <Link href="/bookings" className="btn-ghost">My bookings</Link>}
             </motion.div>
-            <p className="mt-5 -rotate-2 font-hand text-2xl text-hotpink">
-              psst — seats go fast on the good nights →
-            </p>
           </div>
 
           <motion.div
@@ -154,7 +135,7 @@ export default function Home() {
             animate={{ opacity: 1, y: 0, rotate: 2 }}
             transition={{ type: "spring", stiffness: 180, damping: 20, delay: 0.3 }}
           >
-            <LiveBoard events={events} />
+            <LiveBoard events={events} status={ready ? status : "loading"} />
           </motion.div>
         </div>
       </section>
@@ -193,19 +174,23 @@ export default function Home() {
           <FilterBar
             filters={filters}
             onChange={setFilters}
-            onSearch={() => load(filters)}
-            onClear={() => { setFilters({}); load(); }}
+            onSearch={() => setApplied({ ...filters })}
+            onClear={() => { setFilters({}); setApplied({}); }}
           />
         </div>
 
-        {loading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}
-          </div>
+        <WakeNotice status={status} />
+        {pending ? (
+          <CardSkeletonGrid />
+        ) : status === "error" ? (
+          <ErrorCard message={error} onRetry={() => reload()} />
         ) : events.length === 0 ? (
-          <div className="sticker py-16 text-center">
-            <p className="font-display text-2xl font-black">No events found.</p>
-            <p className="mt-2 text-sm text-inksoft">Try clearing filters or check back later.</p>
+          <div className="sticker px-6 py-16 text-center">
+            <p className="font-display text-2xl font-black">{isFiltered ? "No events match those filters." : "No events on the board right now."}</p>
+            <p className="mt-2 text-sm text-inksoft">{isFiltered ? "Try widening the search or clearing the filters." : "New events are added regularly — check back soon."}</p>
+            {isFiltered && (
+              <button type="button" onClick={() => { setFilters({}); setApplied({}); }} className="btn-ghost mt-6 !min-h-[44px]">Clear filters</button>
+            )}
           </div>
         ) : (
           <motion.div
@@ -234,7 +219,7 @@ export default function Home() {
       <BookingModal
         ev={active}
         onClose={() => setActive(null)}
-        onBooked={() => { toast("Tickets booked!", "success"); load(filters); }}
+        onBooked={() => { toast("Tickets booked!", "success"); reload({ silent: true }); }}
       />
     </div>
   );

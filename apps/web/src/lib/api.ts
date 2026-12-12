@@ -43,23 +43,52 @@ export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
 
+/** Network failures (status 0) and gateway/cold-start responses are worth retrying; client errors are not. */
+export function isTransient(e: unknown): boolean {
+  const s = (e as { status?: number } | null)?.status;
+  return s === 0 || s === 502 || s === 503 || s === 504;
+}
+
 async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   const token = tokenStore.get();
-  const res = await fetch(BASE + path, {
-    ...opts,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: "Bearer " + token } : {}),
-      ...(opts.headers || {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      ...opts,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+        ...(opts.headers || {}),
+      },
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK", "Can't reach the server yet. The free demo API may be waking up — try again in a few seconds.");
+  }
   const text = await res.text();
-  const body = text ? JSON.parse(text) : null;
+  let body: { error?: { code?: string; message?: string } } | null = null;
+  try { body = text ? JSON.parse(text) : null; } catch { /* a sleeping host answers with HTML */ }
   if (!res.ok) {
     const e = body?.error || {};
-    throw new ApiError(res.status, e.code || "ERROR", e.message || "Request failed");
+    const waking = res.status === 502 || res.status === 503 || res.status === 504;
+    throw new ApiError(res.status, e.code || (waking ? "UNAVAILABLE" : "ERROR"),
+      e.message || (waking ? "The demo server is waking up — retrying…" : "Request failed"));
   }
   return body as T;
+}
+
+/** Tries the protected route; an expired token (401) falls back to the public preview. */
+async function protectedFirst(protectedPath: string, publicPath: string): Promise<EventItem[]> {
+  try { return await req<EventItem[]>(protectedPath); }
+  catch (e) {
+    if (e instanceof ApiError && e.status === 401) return req<EventItem[]>(publicPath);
+    throw e;
+  }
+}
+
+/** Fire-and-forget request that wakes a sleeping free-tier API while the page renders. */
+export function warmUp(): void {
+  if (typeof window === "undefined") return;
+  fetch(BASE + "/health").catch(() => undefined);
 }
 
 export const api = {
@@ -67,8 +96,12 @@ export const api = {
     req<{ token: string; user: User }>("/api/auth/register", { method: "POST", body: JSON.stringify({ email, password, ...(role ? { role } : {}) }) }),
   login: (email: string, password: string) =>
     req<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
-  listEvents: () => req<EventItem[]>("/api/events"),
-  searchEvents: (filters: SearchFilters) => req<EventItem[]>("/api/events/search?" + buildSearchQuery(filters)),
+  /** Signed-in users use the protected endpoints; signed-out visitors get the read-only preview. */
+  listEvents: () => (tokenStore.get() ? protectedFirst("/api/events", "/api/public/events") : req<EventItem[]>("/api/public/events")),
+  searchEvents: (filters: SearchFilters) => {
+    const qs = "/search?" + buildSearchQuery(filters);
+    return tokenStore.get() ? protectedFirst("/api/events" + qs, "/api/public/events" + qs) : req<EventItem[]>("/api/public/events" + qs);
+  },
   createEvent: (data: Partial<EventInput>) => req<EventItem>("/api/events", { method: "POST", body: JSON.stringify(data) }),
   updateEvent: (id: string, data: Partial<EventInput>) => req<EventItem>("/api/events/" + id, { method: "PUT", body: JSON.stringify(data) }),
   deleteEvent: (id: string) => req<void>("/api/events/" + id, { method: "DELETE" }),

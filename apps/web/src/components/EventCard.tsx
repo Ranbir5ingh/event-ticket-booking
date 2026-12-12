@@ -10,6 +10,7 @@ const CATEGORY_COLOR: Record<string, string> = {
   conference: "#38BDF8",
   sports: "#A3E635",
   theatre: "#8B5CF6",
+  workshop: "#FFD02F",
 };
 
 type Props = {
