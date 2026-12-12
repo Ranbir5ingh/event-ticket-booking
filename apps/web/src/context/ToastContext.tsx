@@ -19,10 +19,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div key={t.id} role="status"
-              initial={{ opacity: 0, y: 20, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 40 }} transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              className={"rounded-xl px-4 py-3 text-sm font-medium shadow-glow backdrop-blur " +
-                (t.kind === "success" ? "bg-emerald-500/90 text-white" : t.kind === "error" ? "bg-rose-500/90 text-white" : "bg-brand/90 text-white")}>
+              initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 24 }} transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              className={"sticker-sm max-w-sm px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-wider " +
+                (t.kind === "success" ? "bg-lime" : t.kind === "error" ? "bg-risk text-white" : "bg-hl")}>
               {t.msg}
             </motion.div>
           ))}

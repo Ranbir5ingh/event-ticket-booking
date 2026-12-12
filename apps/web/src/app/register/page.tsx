@@ -27,37 +27,36 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-sm">
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 240, damping: 24 }}
-        className="rounded-2xl border border-white/10 bg-ink-soft p-7 shadow-glow">
-        <h1 className="mb-1 text-2xl font-bold text-white">Create account</h1>
-        <p className="mb-6 text-sm text-white/50">Join EventHub in seconds.</p>
+    <div className="mx-auto max-w-md">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 240, damping: 24 }}
+        className="sticker p-7">
+        <p className="eyebrow mb-2">/ Join EventHub /</p>
+        <h1 className="mb-1 font-display text-3xl font-black tracking-tight">Create account</h1>
+        <p className="mb-6 text-sm text-inksoft">One account. Concerts to conferences.</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm text-white/60">Email</label>
-            <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand" />
+            <label htmlFor="email" className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-inksoft">Email</label>
+            <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
           </div>
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm text-white/60">Password</label>
-            <input id="password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand" />
+            <label htmlFor="password" className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-inksoft">Password</label>
+            <input id="password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field" />
           </div>
           <div>
-            <label htmlFor="role" className="mb-1 block text-sm text-white/60">Account type</label>
-            <select id="role" value={role} onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-ink px-4 py-2.5 text-sm text-white outline-none focus:border-brand">
+            <label htmlFor="role" className="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-inksoft">Account type</label>
+            <select id="role" value={role} onChange={(e) => setRole(e.target.value)} className="field">
               <option value="USER">Attendee</option>
               <option value="ADMIN">Organizer (admin)</option>
             </select>
           </div>
-          <button disabled={busy} className="w-full rounded-xl bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="btn-go w-full">
             {busy ? "Please wait…" : "Create account"}
           </button>
         </form>
-        <p className="mt-5 text-center text-sm text-white/50">
+        <p className="mt-5 text-center text-sm text-inksoft">
           Already have an account?{" "}
-          <Link href="/login" className="text-brand-400 hover:underline">Sign in</Link>
+          <Link href="/login" className="font-bold text-ink underline decoration-2 underline-offset-2">Sign in</Link>
         </p>
       </motion.div>
     </div>

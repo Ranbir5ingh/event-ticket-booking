@@ -4,31 +4,49 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 
+const links = [
+  { href: "/", label: "Events" },
+  { href: "/bookings", label: "My Bookings", auth: true },
+  { href: "/admin", label: "Admin", admin: true },
+] as const;
+
 export default function Navbar() {
   const { user, logout } = useAuth();
   const path = usePathname();
   const router = useRouter();
-  const link = (href: string, label: string) => (
-    <Link href={href} className={"relative px-3 py-2 text-sm transition-colors " + (path === href ? "text-white" : "text-white/60 hover:text-white")}>
-      {label}
-      {path === href && <motion.span layoutId="nav" className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded bg-accent" />}
-    </Link>
-  );
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink/70 backdrop-blur-xl">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-2 font-bold tracking-tight text-white">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand to-accent text-sm">E</span>
-          EventHub
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <nav className="mx-auto flex max-w-page items-center justify-between gap-3">
+        <Link href="/" className="sticker-sm flex items-center gap-2 px-3 py-2 transition-transform hover:-translate-y-0.5">
+          <span className="grid h-7 w-7 place-items-center bg-lime font-mono text-xs font-black text-ink">EH</span>
+          <span className="font-display text-sm font-black tracking-tight text-ink">EventHub</span>
         </Link>
-        <div className="flex items-center gap-1">
-          {link("/", "Events")}
-          {user && link("/bookings", "My Bookings")}
-          {user?.role === "ADMIN" && link("/admin", "Admin")}
+
+        <div className="sticker hidden items-center gap-1 px-2 py-1.5 sm:flex">
+          {links.map((l) => {
+            if ("auth" in l && l.auth && !user) return null;
+            if ("admin" in l && l.admin && user?.role !== "ADMIN") return null;
+            const active = path === l.href;
+            return (
+              <Link key={l.href} href={l.href}
+                className={"relative rounded-md px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors " +
+                  (active ? "bg-ink text-paper" : "text-inksoft hover:text-ink")}>
+                {l.label}
+                {active && <motion.span layoutId="nav-ink" className="sr-only" />}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
           {user ? (
-            <button onClick={() => { logout(); router.push("/"); }} className="ml-2 rounded-lg border border-white/15 px-3 py-1.5 text-sm text-white/80 hover:bg-white/10">Log out</button>
+            <>
+              <span className="hidden max-w-[10rem] truncate font-mono text-[10px] uppercase tracking-wider text-inksoft md:inline">{user.email}</span>
+              <button type="button" onClick={() => { logout(); router.push("/"); }} className="btn-ghost !px-3 !py-2">Log out</button>
+            </>
           ) : (
-            <Link href="/login" className="ml-2 rounded-lg bg-brand px-4 py-1.5 text-sm font-medium text-white shadow-glow hover:bg-brand-600">Sign in</Link>
+            <Link href="/login" className="btn-go !px-4 !py-2">Sign in</Link>
           )}
         </div>
       </nav>

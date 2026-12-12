@@ -6,6 +6,7 @@ import { api, EventItem, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { stagger, rise } from "@/components/motion";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 type EventForm = {
   eventCode: string; name: string; venue: string; category: string;
@@ -13,7 +14,6 @@ type EventForm = {
 };
 const empty: EventForm = { eventCode: "", name: "", venue: "", category: "concert", dateTime: "", ticketPrice: 0, seatsAvailable: 0 };
 
-/** ISO timestamp -> value for <input type="datetime-local"> in the viewer's timezone. */
 const toLocalInput = (iso: string) => {
   const d = new Date(iso);
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -27,9 +27,10 @@ export default function AdminPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [form, setForm] = useState<EventForm>(empty);
   const [editing, setEditing] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<EventItem | null>(null);
 
   const load = useCallback(async () => {
-    try { setEvents(await api.listEvents()); } catch { /* the list simply stays empty */ }
+    try { setEvents(await api.listEvents()); } catch { /* leave empty */ }
   }, []);
 
   useEffect(() => {
@@ -59,12 +60,17 @@ export default function AdminPage() {
       ticketPrice: ev.ticketPrice, seatsAvailable: ev.seatsAvailable, dateTime: toLocalInput(ev.dateTime),
     });
   };
-  const del = async (id: string) => {
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    const id = pendingDelete.id;
+    setPendingDelete(null);
     try { await api.deleteEvent(id); toast("Event deleted", "success"); load(); }
     catch (e) { toast(e instanceof ApiError ? e.message : "Delete failed", "error"); }
   };
+
   const addSeats = async (id: string) => {
-    const n = Number(prompt("Seats to add?") || 0);
+    const n = Number(prompt("How many seats should we add?") || 0);
     if (n <= 0) return;
     try { await api.addSeats(id, n); toast("Seats added", "success"); load(); }
     catch (e) { toast(e instanceof ApiError ? e.message : "Failed", "error"); }
@@ -72,42 +78,58 @@ export default function AdminPage() {
 
   const field = (k: keyof EventForm, label: string, type = "text") => (
     <div>
-      <label htmlFor={"f-" + k} className="mb-1 block text-xs text-white/50">{label}</label>
-      <input id={"f-" + k} type={type} required value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
-        className="w-full rounded-lg border border-white/10 bg-ink px-3 py-2 text-sm text-white outline-none focus:border-brand" />
+      <label htmlFor={"f-" + k} className="mb-1 block font-mono text-[10px] font-bold uppercase tracking-wider text-inksoft">{label}</label>
+      <input id={"f-" + k} type={type} required value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="field" />
     </div>
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
-      <form onSubmit={save} className="h-fit rounded-2xl border border-white/10 bg-ink-soft p-5">
-        <h2 className="mb-4 font-semibold text-white">{editing ? "Edit event" : "Create event"}</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {field("name", "Name")}{field("eventCode", "Code")}
-          {field("venue", "Venue")}{field("category", "Category")}
-          {field("dateTime", "Date & time", "datetime-local")}{field("ticketPrice", "Price (₹)", "number")}
-          {field("seatsAvailable", "Seats", "number")}
-        </div>
-        <div className="mt-4 flex gap-2">
-          <button className="flex-1 rounded-lg bg-brand py-2 text-sm font-medium text-white hover:bg-brand-600">{editing ? "Update" : "Create"}</button>
-          {editing && <button type="button" onClick={() => { setForm(empty); setEditing(null); }} className="rounded-lg border border-white/15 px-3 text-sm text-white/70">Cancel</button>}
-        </div>
-      </form>
-      <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3">
-        {events.map((ev) => (
-          <motion.div key={ev.id} variants={rise} className="flex items-center justify-between rounded-xl border border-white/10 bg-ink-soft p-4">
-            <div>
-              <p className="font-medium text-white">{ev.name} <span className="text-xs text-white/40">({ev.eventCode})</span></p>
-              <p className="text-sm text-white/50">{ev.seatsAvailable} seats · ₹{ev.ticketPrice}</p>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => addSeats(ev.id)} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10">+ Seats</button>
-              <button onClick={() => edit(ev)} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/70 hover:bg-white/10">Edit</button>
-              <button onClick={() => del(ev.id)} className="rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/10">Delete</button>
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
+    <div>
+      <p className="eyebrow mb-2">/ Organizer desk /</p>
+      <h1 className="mb-8 font-display text-4xl font-black uppercase tracking-tight">Admin</h1>
+      <div className="grid gap-8 lg:grid-cols-[380px_1fr]">
+        <form onSubmit={save} className="sticker h-fit p-5">
+          <h2 className="mb-4 font-display text-xl font-black">{editing ? "Edit event" : "Create event"}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {field("name", "Name")}{field("eventCode", "Code")}
+            {field("venue", "Venue")}{field("category", "Category")}
+            {field("dateTime", "Date & time", "datetime-local")}{field("ticketPrice", "Price (₹)", "number")}
+            {field("seatsAvailable", "Seats", "number")}
+          </div>
+          <div className="mt-4 flex gap-2">
+            <button type="submit" className="btn-go flex-1">{editing ? "Update" : "Create"}</button>
+            {editing && <button type="button" onClick={() => { setForm(empty); setEditing(null); }} className="btn-ghost">Cancel</button>}
+          </div>
+        </form>
+
+        <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3">
+          {events.map((ev) => (
+            <motion.div key={ev.id} variants={rise} className="sticker-sm flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-display font-black text-ink">{ev.name}{" "}
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-inksoft">({ev.eventCode})</span>
+                </p>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-inksoft">{ev.seatsAvailable} seats · ₹{ev.ticketPrice}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => addSeats(ev.id)} className="btn-ghost !px-3 !py-2">+ Seats</button>
+                <button type="button" onClick={() => edit(ev)} className="btn-ghost !px-3 !py-2">Edit</button>
+                <button type="button" onClick={() => setPendingDelete(ev)} className="btn-risk !px-3 !py-2">Delete</button>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        title="Delete this event?"
+        body={pendingDelete ? `"${pendingDelete.name}" will be removed. This cannot be undone.` : ""}
+        confirmLabel="Delete event"
+        risk
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 }

@@ -15,7 +15,6 @@ export default function BookingModal({ ev, onClose, onBooked }: Props) {
   const toast = useToast();
   if (!ev) return null;
 
-  // Same rule the API enforces; the server still re-validates every request.
   const error = validateTickets(tickets, ev.seatsAvailable);
 
   const submit = async () => {
@@ -32,33 +31,36 @@ export default function BookingModal({ ev, onClose, onBooked }: Props) {
 
   return (
     <AnimatePresence>
-      <motion.div className="fixed inset-0 z-[90] grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
+      <motion.div className="fixed inset-0 z-[90] grid place-items-center bg-ink/45 p-4 backdrop-blur-[2px]"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
         <motion.div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={"Book " + ev.name}
-          initial={{ opacity: 0, scale: 0.92, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
-          className="w-full max-w-md rounded-2xl border border-white/10 bg-ink-soft p-6 shadow-glow">
+          initial={{ opacity: 0, scale: 0.92, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.96 }} transition={{ type: "spring", stiffness: 320, damping: 26 }}
+          className="sticker w-full max-w-md p-6">
           {done ? (
             <div className="py-8 text-center">
-              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-emerald-500 text-3xl">✓</motion.div>
-              <h3 className="text-lg font-semibold text-white">Booking confirmed!</h3>
-              <p className="text-sm text-white/50">{tickets} ticket(s) for {ev.name}</p>
+              <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 14 }}
+                className="mx-auto mb-4 grid h-16 w-16 place-items-center border-2 border-ink bg-lime text-3xl font-black shadow-sticker">✓</motion.div>
+              <h3 className="font-display text-2xl font-black text-ink">Booking confirmed!</h3>
+              <p className="mt-1 text-sm text-inksoft">{tickets} ticket(s) for {ev.name}</p>
             </div>
           ) : (
             <>
-              <h3 className="text-lg font-semibold text-white">{ev.name}</h3>
-              <p className="mb-5 text-sm text-white/50">{ev.venue}</p>
-              <label className="mb-2 block text-sm text-white/60">Tickets <span className="text-white/40">({ev.seatsAvailable} available)</span></label>
+              <p className="eyebrow mb-2">Grab your seats</p>
+              <h3 className="font-display text-2xl font-black tracking-tight text-ink">{ev.name}</h3>
+              <p className="mb-5 text-sm text-inksoft">{ev.venue}</p>
+              <label className="mb-2 block font-mono text-[11px] font-bold uppercase tracking-wider text-inksoft">
+                Tickets <span className="text-ink">({ev.seatsAvailable} available)</span>
+              </label>
               <div className="mb-2"><TicketStepper value={tickets} max={ev.seatsAvailable} onChange={setTickets} invalid={!!error} /></div>
-              <p role={error ? "alert" : undefined} className="mb-3 min-h-5 text-sm text-rose-300">{error}</p>
-              <div className="mb-5 flex justify-between rounded-xl bg-white/5 px-4 py-3 text-white">
-                <span className="text-white/60">Total</span>
-                <span className="text-xl font-bold">{error ? "—" : "₹" + ev.ticketPrice * tickets}</span>
+              <p role={error ? "alert" : undefined} className="mb-3 min-h-5 font-mono text-[11px] font-bold text-risk">{error}</p>
+              <div className="mb-5 flex items-center justify-between border-2 border-ink bg-paperdeep px-4 py-3">
+                <span className="eyebrow !text-inksoft">Total</span>
+                <span className="font-display text-2xl font-black">{error ? "—" : "₹" + ev.ticketPrice * tickets}</span>
               </div>
               <div className="flex gap-3">
-                <button onClick={onClose} className="flex-1 rounded-xl border border-white/15 py-2.5 text-sm text-white/70 hover:bg-white/10">Cancel</button>
-                <button onClick={submit} disabled={busy || !!error} className="flex-1 rounded-xl bg-brand py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="button" onClick={onClose} className="btn-ghost flex-1">Cancel</button>
+                <button type="button" onClick={submit} disabled={busy || !!error} className="btn-go flex-1">
                   {busy ? "Booking…" : "Confirm booking"}
                 </button>
               </div>

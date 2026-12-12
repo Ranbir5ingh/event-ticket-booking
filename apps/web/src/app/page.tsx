@@ -10,7 +10,6 @@ import { CardSkeleton } from "@/components/Skeleton";
 import { stagger } from "@/components/motion";
 
 const CATEGORIES = ["concert", "conference", "sports", "theatre"];
-const input = "rounded-xl border border-white/10 bg-ink-soft px-3 py-2.5 text-sm text-white placeholder-white/30 outline-none focus:border-brand";
 
 export default function Home() {
   const { user, ready } = useAuth();
@@ -36,38 +35,46 @@ export default function Home() {
 
   return (
     <div>
-      <section className="mb-10 text-center">
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 200, damping: 24 }}
-          className="bg-gradient-to-br from-white via-white to-brand-400 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-6xl">
-          Book the moments<br />that matter.
+      <section className="mb-12">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="eyebrow mb-3">/ Discover /</motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 200, damping: 24 }}
+          className="max-w-3xl font-display text-5xl font-black uppercase leading-[0.92] tracking-tight text-ink sm:text-6xl">
+          Book the moments<br />
+          that <span className="hl">matter.</span>
         </motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}
-          className="mx-auto mt-4 max-w-xl text-white/50">
-          Concerts, conferences, matches and theatre — discover events and grab your seats in seconds.
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }}
+          className="mt-4 max-w-xl text-base leading-relaxed text-inksoft">
+          Concerts, conferences, matches and theatre — find an event and lock your seats before they go.
         </motion.p>
-        <motion.form initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+        <p className="mt-3 font-hand text-xl text-hotpink">psst — seats go fast on the good nights</p>
+
+        <motion.form initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
           aria-label="Search and filter events"
           onSubmit={(e) => { e.preventDefault(); load(filters); }}
-          className="mx-auto mt-8 grid max-w-4xl grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          <input aria-label="Event name" placeholder="Name" value={filters.name ?? ""} onChange={set("name")} className={input + " col-span-2"} />
-          <input aria-label="Venue" placeholder="Venue" value={filters.venue ?? ""} onChange={set("venue")} className={input} />
-          <select aria-label="Category" value={filters.category ?? ""} onChange={set("category")} className={input}>
+          className="sticker mt-8 grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">
+          <input aria-label="Event name" placeholder="Name" value={filters.name ?? ""} onChange={set("name")} className="field col-span-2" />
+          <input aria-label="Venue" placeholder="Venue" value={filters.venue ?? ""} onChange={set("venue")} className="field" />
+          <select aria-label="Category" value={filters.category ?? ""} onChange={set("category")} className="field">
             <option value="">Any category</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <input aria-label="Minimum price" type="number" min={0} placeholder="Min ₹" value={filters.priceMin ?? ""} onChange={set("priceMin")} className={input} />
-          <input aria-label="Maximum price" type="number" min={0} placeholder="Max ₹" value={filters.priceMax ?? ""} onChange={set("priceMax")} className={input} />
-          <input aria-label="From date" type="date" value={filters.dateFrom ?? ""} onChange={set("dateFrom")} className={input} />
-          <input aria-label="To date" type="date" value={filters.dateTo ?? ""} onChange={set("dateTo")} className={input} />
-          <button className="col-span-2 rounded-xl bg-brand px-5 text-sm font-medium text-white hover:bg-brand-600 sm:col-span-1">Search</button>
-          <button type="button" onClick={() => { setFilters({}); load(); }} className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white/70 hover:bg-white/10">Clear</button>
+          <input aria-label="Minimum price" type="number" min={0} placeholder="Min ₹" value={filters.priceMin ?? ""} onChange={set("priceMin")} className="field" />
+          <input aria-label="Maximum price" type="number" min={0} placeholder="Max ₹" value={filters.priceMax ?? ""} onChange={set("priceMax")} className="field" />
+          <input aria-label="From date" type="date" value={filters.dateFrom ?? ""} onChange={set("dateFrom")} className="field" />
+          <input aria-label="To date" type="date" value={filters.dateTo ?? ""} onChange={set("dateTo")} className="field" />
+          <button type="submit" className="btn-go col-span-2 sm:col-span-1">Search</button>
+          <button type="button" onClick={() => { setFilters({}); load(); }} className="btn-ghost">Clear</button>
         </motion.form>
       </section>
 
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)}</div>
       ) : events.length === 0 ? (
-        <p className="py-20 text-center text-white/40">No events found.</p>
+        <div className="sticker py-16 text-center">
+          <p className="font-display text-2xl font-black">No events found.</p>
+          <p className="mt-2 text-sm text-inksoft">Try clearing filters or check back later.</p>
+        </div>
       ) : (
         <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((ev) => (
