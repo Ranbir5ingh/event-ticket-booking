@@ -53,3 +53,26 @@ describe("Events (e2e)", () => {
     expect((await http().delete(`/api/events/${created.body.id}`).set(bearer(user))).status).toBe(403);
   });
 });
+
+describe("Public read-only preview (e2e)", () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  beforeAll(async () => { ({ app, prisma } = await createTestApp()); });
+  afterAll(async () => { await resetDb(prisma); await app.close(); });
+  beforeEach(async () => { await resetDb(prisma); });
+
+  it("lists upcoming events without a token but never past ones", async () => {
+    await prisma.event.create({ data: { ...sampleEvent({ eventCode: "PUB-1" }), dateTime: new Date(futureDate()) } });
+    await prisma.event.create({ data: { ...sampleEvent({ eventCode: "PUB-OLD" }), dateTime: new Date(pastDate()) } });
+    const res = await request(app.getHttpServer()).get("/api/public/events").expect(200);
+    expect(res.body.map((e: { eventCode: string }) => e.eventCode)).toEqual(["PUB-1"]);
+  });
+
+  it("supports search and keeps the protected routes protected", async () => {
+    await prisma.event.create({ data: { ...sampleEvent({ eventCode: "PUB-2", category: "sports" }), dateTime: new Date(futureDate()) } });
+    const hit = await request(app.getHttpServer()).get("/api/public/events/search?category=sports").expect(200);
+    expect(hit.body).toHaveLength(1);
+    await request(app.getHttpServer()).get("/api/events").expect(401);
+    await request(app.getHttpServer()).post("/api/events/anything/book").send({ tickets: 1 }).expect(401);
+  });
+});
