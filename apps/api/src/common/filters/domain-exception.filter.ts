@@ -20,7 +20,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       res.status(status).json({ error: { code, message } });
       return;
     }
-    // eslint-disable-next-line no-console
+     
     console.error("Unexpected error:", exception);
     res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong" } });
   }

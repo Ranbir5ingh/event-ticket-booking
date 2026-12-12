@@ -5,5 +5,8 @@
   "description": "Event Ticket Booking System — NestJS API + Next.js web (TDD kata)",
   "workspaces": [
     "apps/*"
-  ]
+  ],
+  "overrides": {
+    "postcss": "^8.5.6"
+  }
 }

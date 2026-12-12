@@ -7,14 +7,15 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { stagger, rise } from "@/components/motion";
 
-const empty = { name: "", eventCode: "", venue: "", category: "", description: "", dateTime: "", price: 0, totalSeats: 0 };
+type EventForm = { name: string; eventCode: string; venue: string; category: string; description: string; dateTime: string; price: number | string; totalSeats: number | string };
+const empty: EventForm = { name: "", eventCode: "", venue: "", category: "", description: "", dateTime: "", price: 0, totalSeats: 0 };
 
 export default function AdminPage() {
   const { user, ready } = useAuth();
   const router = useRouter();
   const toast = useToast();
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [form, setForm] = useState<any>(empty);
+  const [form, setForm] = useState<EventForm>(empty);
   const [editing, setEditing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -35,11 +36,11 @@ export default function AdminPage() {
       setForm(empty); setEditing(null); load();
     } catch (err) { toast(err instanceof ApiError ? err.message : "Save failed", "error"); }
   };
-  const edit = (ev: EventItem) => { setEditing(ev.id); setForm({ ...ev, dateTime: ev.dateTime.slice(0, 16) }); };
+  const edit = (ev: EventItem) => { setEditing(ev.id); setForm({ name: ev.name, eventCode: ev.eventCode, venue: ev.venue, category: ev.category, description: ev.description ?? "", price: ev.price, totalSeats: ev.totalSeats, dateTime: ev.dateTime.slice(0, 16) }); };
   const del = async (id: string) => { try { await api.deleteEvent(id); toast("Event deleted", "success"); load(); } catch (e) { toast(e instanceof ApiError ? e.message : "Delete failed", "error"); } };
   const addSeats = async (id: string) => { const n = Number(prompt("Seats to add?") || 0); if (n > 0) { try { await api.addSeats(id, n); toast("Seats added", "success"); load(); } catch (e) { toast(e instanceof ApiError ? e.message : "Failed", "error"); } } };
 
-  const field = (k: string, label: string, type = "text") => (
+  const field = (k: keyof EventForm, label: string, type = "text") => (
     <div>
       <label className="mb-1 block text-xs text-white/50">{label}</label>
       <input type={type} required={k !== "description"} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}

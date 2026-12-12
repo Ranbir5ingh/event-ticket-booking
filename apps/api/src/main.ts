@@ -25,7 +25,7 @@ async function bootstrap(): Promise<void> {
 
   const port = config.get<number>("PORT") ?? 4000;
   await app.listen(port);
-  // eslint-disable-next-line no-console
+   
   console.log(`Event Ticket Booking API on http://localhost:${port} (docs at /docs)`);
 }
 void bootstrap();
